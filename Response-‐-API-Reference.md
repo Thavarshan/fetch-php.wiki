@@ -1,25 +1,26 @@
 ## `Fetch\Response`
 
-The `Response` class extends Symfony’s `Response` class and wraps around Guzzle’s `ResponseInterface` to provide a convenient API for handling HTTP responses in the FetchPHP library. This class allows easy access to the response body, headers, and status codes while offering additional methods for decoding the response as JSON, plain text, and binary data.
+The `Response` class extends Guzzle's `Psr7\Response` and provides a convenient API for handling HTTP responses in FetchPHP. It allows easy access to the response body, headers, and status codes while offering additional methods for decoding the response as JSON, plain text, and binary data.
 
 ### Properties
 
 - **`protected string $bodyContents`**  
   A string that stores the buffered content of the response body. This allows the body to be read multiple times without re-fetching it from the stream.
 
-- **`protected ResponseInterface $guzzleResponse`**  
-  The original Guzzle `ResponseInterface` object used to create the Fetch `Response` object.
-
 ---
 
 ### Methods
 
-#### `__construct(ResponseInterface $guzzleResponse)`
+#### `__construct(int $status = 200, array $headers = [], string $body = '', string $version = '1.1', string $reason = null)`
 
-Initializes the `Response` object using a Guzzle `ResponseInterface`. The body contents are buffered, and the status code and headers are inherited from the Guzzle response.
+Initializes the `Response` object using Guzzle's `Psr7\Response`. The body contents are buffered, and the status code, headers, and reason phrase are inherited from the Guzzle response.
 
 - **Parameters**:
-  - `ResponseInterface $guzzleResponse`: The Guzzle response object from which to initialize the Fetch `Response`.
+  - `int $status`: The HTTP status code.
+  - `array $headers`: The response headers.
+  - `string $body`: The response body content.
+  - `string $version`: The HTTP protocol version.
+  - `string $reason`: The reason phrase for the HTTP status code.
 
 - **Returns**: 
   - `void`
@@ -60,7 +61,7 @@ Returns the body of the response as a binary string (array buffer).
 
 #### `statusText(): string`
 
-Returns the HTTP status text (e.g., "OK" for a `200` response) based on the response status code. It utilizes Symfony's `$statusTexts` to map the status code to its corresponding text.
+Returns the HTTP status text (e.g., "OK" for a `200` response) based on the response status code. It utilizes the reason phrase provided by Guzzle.
 
 - **Returns**: 
   - `string`: The status text corresponding to the response’s status code.
