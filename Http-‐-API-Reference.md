@@ -1,11 +1,11 @@
 ## `Fetch\Http`
 
-The `Http` class is a core component of the FetchPHP library that abstracts HTTP request handling using the Guzzle HTTP client. It provides methods for making synchronous and asynchronous requests, while managing a reusable singleton instance of the Guzzle client.
+The `Http` class is a core component of the FetchPHP library that abstracts HTTP request handling using the Guzzle HTTP client. It provides methods for making both synchronous and asynchronous requests, while managing a reusable singleton instance of the Guzzle client.
 
 ### Properties
 
 - **`protected static ?Client $client`**  
-  A static property that holds an instance of the Guzzle client. By default, the client is `null` and is instantiated only when required.
+  A static property that holds an instance of the Guzzle client. By default, the client is `null` and is instantiated only when required, ensuring that all requests share the same client unless overridden.
 
 ---
 
@@ -39,7 +39,7 @@ Sets the Guzzle client instance manually. This method can be used to override th
 
 #### `static makeRequest(string $url, array $options, bool $async): PromiseInterface|Response`
 
-The main method for performing HTTP requests. This method supports both synchronous and asynchronous requests, based on the `async` parameter.
+The main method for performing HTTP requests. This method supports both synchronous and asynchronous requests, based on the `async` parameter. For asynchronous requests, it returns a Guzzle `PromiseInterface`, while for synchronous requests, it returns a `Response`.
 
 - **Parameters**:
   - `string $url`: The URL to which the request is made.
@@ -60,7 +60,7 @@ The main method for performing HTTP requests. This method supports both synchron
 
 #### `protected static handleRequestException(RequestException $e): Response`
 
-Handles exceptions thrown by Guzzle during an HTTP request and converts them into a `Response` object.
+Handles exceptions thrown by Guzzle during an HTTP request and converts them into a `Response` object. This ensures consistent handling of errors within FetchPHP.
 
 - **Parameters**:
   - `RequestException $e`: The exception thrown by Guzzle during the request.
@@ -70,7 +70,7 @@ Handles exceptions thrown by Guzzle during an HTTP request and converts them int
 
 #### `protected static createErrorResponse(RequestException $e): Response`
 
-Creates a mock error response for situations where no valid response is received from Guzzle. This method is used as a fallback when handling exceptions.
+Creates a mock error response for situations where no valid response is received from Guzzle. This method is used as a fallback when handling exceptions, returning a `500` HTTP status with the exception message as the body.
 
 - **Parameters**:
   - `RequestException $e`: The exception that triggered the error response.
@@ -95,6 +95,8 @@ $data = $response->json();
 print_r($data);
 ```
 
+This example makes a synchronous `GET` request and retrieves the JSON-decoded response.
+
 #### Asynchronous Request
 
 ```php
@@ -109,6 +111,8 @@ $promise->then(function ($response) {
     print_r($data);
 })->wait();
 ```
+
+This example demonstrates an asynchronous `GET` request where the response is processed once the promise resolves.
 
 #### Custom Guzzle Client
 
@@ -130,3 +134,5 @@ $response = Http::makeRequest('/data', [
 $data = $response->json();
 print_r($data);
 ```
+
+In this example, we create a custom Guzzle client and set it using `Http::setClient`. The request is then made using this custom client, ensuring the options defined for the client are applied to all requests.
